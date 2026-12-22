@@ -336,6 +336,19 @@ När Kronofogden, kreditupplysningen, Kivra eller intervjun visar skulder läses
 
 Utländska depåer, krypto, onoterade bolag och lån till andra syns inte i Skatteverkets kontrolluppgifter. Fråga en gång om det finns sådant. Rader från intervjun är `obekräftad` tills en källa visar dem.
 
+### Apple: iCloud-mejl, Mac och iPhone
+
+För den som har sin mejl på en iCloud-adress (@me.com, @icloud.com, @mac.com) och lever i Apples appar. Räkna inte med kopplingar till iCloud Mail, Apples kalender eller Anteckningar: se efter en gång vad som finns kopplat, och arbeta annars genom webbläsaren.
+
+- **Mejlen**: läs den på icloud.com/mail i webbläsaren. Användaren loggar själv in med sitt Apple-konto och sin kod. Sök efter faktura, påminnelse, inkasso, förfaller, kvitto och prenumeration, och spara en lista på avsändare som för andra källor. Ingen städning, inga raderingar.
+- **Mejl till hjälparen**: utan Gmail-koppling skrivs mejlet på icloud.com/mail fram till Skicka. Användaren trycker Skicka själv.
+- **Registret** behöver ändå ett Google-konto, eftersom arket och dokumenten bor i Google Drive. Kontot används bara som förvaring och kan skapas med den adress personen redan har. Finns inget: hjälp till att skapa ett vid uppstarten; lösenordet väljer och skriver personen själv.
+- **Kalendern**: frister läggs i Google Kalender. För att de ska synas och plinga i Apples kalender på telefonen läggs Google-kontot till bland telefonens kalenderkonton. Slå upp hur det görs i dag på support.apple.com och led personen genom det. Kontrollera med en provhändelse att den syns i telefonen.
+- **Webbläsaren**: Safari går inte att läsa i. På en Mac används den inbyggda webbläsaren i Claude-appen, eller Chrome med tillägget. Lösenord som ligger i Apples nyckelring finns inte där: personen skriver dem själv. Skillen hanterar aldrig lösenord.
+- **Bara iPhone eller iPad**: intervjun, frågor och lägesbilden fungerar, men inloggningspassen kräver en dator. Säg det tidigt.
+- **Apple som källa**: prenumerationer och köp som dras via Apple-kontot (Prenumerationer under Apple-kontot, köphistoriken på reportaproblem.apple.com, kvittomejl från Apple), lagringsplanen i iCloud, och vilka kort som ligger i Plånboken som ledtråd till banker och kortutgivare.
+- **Papper och foton**: avtal och fotade brev ligger ofta i iCloud Drive, Filer eller Anteckningar. Fråga, och låt personen dra in filerna i chatten.
+
 ### Mejl som inte är Gmail
 
 Fråga vilka mejladresser personen har. Finns ingen koppling för en adress läses den som en källa i ett webbpass: sök i inkorgen efter faktura, påminnelse, inkasso, förfaller, och spara en lista på avsändare. Ingen städning av inkorgen, inga raderingar, inga svar.
