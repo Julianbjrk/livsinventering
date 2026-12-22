@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Läget</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --track: #efefef;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --track: #303030;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --track: #303030;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root { background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.45; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 30px; margin: 0; }
+.sub { color: var(--ink2); margin: 2px 0 20px; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.tile .label { color: var(--ink2); font-size: 15px; }
+.tile .value { font-size: 38px; font-weight: 600; line-height: 1.15; margin-top: 4px; }
+.tile .note { color: var(--ink2); font-size: 15px; margin-top: 2px; }
+.meter { height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; margin-top: 10px; }
+.meter > div { height: 100%; background: var(--s1); border-radius: 6px; }
+ol.saker { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol.saker li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--grid); }
+ol.saker li:first-child { border-top: 0; }
+ol.saker li::before { content: counter(s); width: 44px; height: 44px; border-radius: 50%; background: var(--track);
+  display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; }
+.saker .vad { font-size: 19px; font-weight: 600; }
+.saker .meta { color: var(--ink2); font-size: 15px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--ink2); font-weight: 400; font-size: 14px; padding: 4px 8px 6px 0; }
+td { padding: 9px 8px 9px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-right: 0; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.bars .row { display: grid; grid-template-columns: minmax(110px, 32%) 1fr; gap: 12px; align-items: center; padding: 6px 0; }
+.bars .name { overflow-wrap: anywhere; }
+.bars .name small { display: block; color: var(--ink2); font-size: 14px; }
+.bars .track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bars .bar { height: 20px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; flex: none; }
+.bars .val { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; }
+.legend { display: flex; gap: 18px; color: var(--ink2); font-size: 14px; margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+svg text { fill: var(--ink2); font-size: 13px; font-family: inherit; }
+details { margin-top: 8px; color: var(--ink2); font-size: 14px; }
+details table { color: var(--ink); font-size: 15px; margin-top: 6px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 10px;
+  border-radius: 6px; font-size: 14px; display: none; z-index: 5; max-width: 260px; }
+.small { color: var(--ink2); font-size: 14px; }
+.foot { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.two .card { margin-bottom: 0; }
+.two { margin-bottom: 16px; }
+</style>
+</head>
+<body class="viz-root">
+<main id="app"></main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var app = document.getElementById('app');
+  var tip = document.getElementById('tip');
+  var VAL = D.valuta || 'kr';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function sv(tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function money(n, cur) {
+    if (typeof n !== 'number' || !isFinite(n)) return '–';
+    return Math.round(n).toLocaleString('sv-SE') + ' ' + (cur || VAL);
+  }
+  var MON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  function day(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? parseInt(m[3], 10) + ' ' + MON[parseInt(m[2], 10) - 1] : (s || '');
+  }
+  function month(s) {
+    var m = /^(\d{4})-(\d{2})/.exec(s || '');
+    return m ? MON[parseInt(m[2], 10) - 1] : (s || '');
+  }
+  function hover(node, text) {
+    node.addEventListener('mousemove', function (ev) {
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 270) + 'px';
+      tip.style.top = (ev.clientY + 14) + 'px';
+    });
+    node.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  }
+  function card(title) {
+    var c = el('section', 'card');
+    c.appendChild(el('h2', '', title));
+    return c;
+  }
+  function has(a) { return Array.isArray(a) && a.length > 0; }
+
+  // Rubrik
+  app.appendChild(el('h1', '', D.namn ? 'Läget för ' + D.namn : 'Läget'));
+  app.appendChild(el('p', 'sub', D.datum ? 'Uppdaterat ' + day(D.datum) + ' ' + D.datum.slice(0, 4) : ''));
+
+  // Tre nyckeltal
+  var tiles = el('div', 'tiles');
+  function tile(label, value, note) {
+    var t = el('div', 'tile');
+    t.appendChild(el('div', 'label', label));
+    t.appendChild(el('div', 'value', value));
+    if (note) t.appendChild(el('div', 'note', note));
+    tiles.appendChild(t);
+    return t;
+  }
+  if (D.betala_14_dagar) {
+    tile('Att betala inom 14 dagar', money(D.betala_14_dagar.summa),
+      (D.betala_14_dagar.antal || 0) + ' räkningar');
+  }
+  if (D.avgifter_i_ar) {
+    tile('Påminnelser och inkasso i år', money(D.avgifter_i_ar.summa),
+      (D.avgifter_i_ar.antal || 0) + ' avgifter som gick att slippa');
+  }
+  if (D.autopilot && D.autopilot.av > 0) {
+    var t = tile('Räkningar som betalas av sig själva', D.autopilot.klara + ' av ' + D.autopilot.av, '');
+    var m = el('div', 'meter'); var f = el('div');
+    f.style.width = Math.max(0, Math.min(100, 100 * D.autopilot.klara / D.autopilot.av)) + '%';
+    m.appendChild(f); t.appendChild(m);
+    m.setAttribute('role', 'img');
+    m.setAttribute('aria-label', D.autopilot.klara + ' av ' + D.autopilot.av);
+  }
+  if (tiles.children.length) app.appendChild(tiles);
+
+  // Tre saker
+  if (has(D.tre_saker)) {
+    var c = card('Tre saker den här veckan');
+    var ol = el('ol', 'saker');
+    D.tre_saker.slice(0, 3).forEach(function (s) {
+      var li = el('li'); var box = el('div');
+      box.appendChild(el('div', 'vad', s.vad));
+      var meta = [];
+      if (s.senast) meta.push('Senast ' + day(s.senast));
+      if (s.tid) meta.push('Tar ungefär ' + s.tid);
+      box.appendChild(el('div', 'meta', meta.join(' · ')));
+      li.appendChild(box); ol.appendChild(li);
+    });
+    c.appendChild(ol); app.appendChild(c);
+  }
+
+  // Kommande räkningar
+  if (has(D.kommande)) {
+    var c2 = card('Räkningar som kommer');
+    var tb = el('table'); var hr = el('tr');
+    ['När', 'Till'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+    hr.appendChild(el('th', 'num', 'Belopp'));
+    tb.appendChild(hr);
+    D.kommande.forEach(function (k) {
+      var tr = el('tr');
+      var dd = el('td', '', day(k.datum)); dd.style.whiteSpace = 'nowrap'; tr.appendChild(dd);
+      var td = el('td', '', k.till + (k.del ? ' (' + k.del + ')' : ''));
+      td.appendChild(el('br'));
+      var b = el('span', 'badge'); var d = el('span', 'dot');
+      var auto = k.satt === 'autogiro' || k.satt === 'e-faktura';
+      d.style.background = auto ? 'var(--good)' : 'var(--warning)';
+      b.appendChild(d);
+      b.appendChild(document.createTextNode(k.satt === 'autogiro' ? '✓ Autogiro' :
+        k.satt === 'e-faktura' ? '✓ E-faktura' : '! Betalas för hand'));
+      td.appendChild(b); tr.appendChild(td);
+      tr.appendChild(el('td', 'num', money(k.belopp, k.valuta)));
+      tb.appendChild(tr);
+    });
+    c2.appendChild(tb); app.appendChild(c2);
+  }
+
+  // Liggande staplar (kategorier, skulder)
+  function bars(title, rows, nameKey, noteFn) {
+    var c = card(title); var wrap = el('div', 'bars');
+    function main(r) { return !r.valuta || r.valuta === VAL; }
+    var max = Math.max.apply(null, rows.filter(main).map(function (r) { return Math.abs(r.belopp) || 0; }).concat([1]));
+    rows.forEach(function (r) {
+      var row = el('div', 'row'); var name = el('div', 'name', r[nameKey]);
+      var note = noteFn ? noteFn(r) : null;
+      if (note) name.appendChild(el('small', '', note));
+      var track = el('div', 'track'); var bar = el('div', 'bar');
+      bar.style.width = 'calc((100% - 120px) * ' + (Math.abs(r.belopp) / max).toFixed(4) + ')';
+      if (main(r)) track.appendChild(bar);
+      track.appendChild(el('span', 'val', money(r.belopp, r.valuta) + (main(r) ? '' : ' (annan valuta)')));
+      hover(row, r[nameKey] + ': ' + money(r.belopp, r.valuta) + (note ? ' · ' + note : ''));
+      row.appendChild(name); row.appendChild(track); wrap.appendChild(row);
+    });
+    c.appendChild(wrap); return c;
+  }
+
+  // In och ut per månad
+  function months(rows) {
+    var c = card('Pengar in och ut per månad');
+    var lg = el('div', 'legend');
+    [['In', 'var(--s1)'], ['Ut', 'var(--s2)']].forEach(function (p) {
+      var s = el('span'); var sw = el('span', 'sw'); sw.style.background = p[1];
+      s.appendChild(sw); s.appendChild(document.createTextNode(p[0])); lg.appendChild(s);
+    });
+    c.appendChild(lg);
+    var W = 460, H = 230, L = 44, B = 28, T = 8, R = 6;
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r['in'] || 0, r.ut || 0); })) || 1;
+    var pow = Math.pow(10, Math.floor(Math.log10(max)));
+    var step = [1, 2, 5, 10].map(function (k) { return k * pow; }).filter(function (s) { return max / s <= 4; })[0];
+    var top = Math.ceil(max / step) * step;
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
+      'aria-label': 'Staplar med pengar in och ut per månad. Samma siffror finns i tabellen under.' });
+    function y(v) { return T + (H - T - B) * (1 - v / top); }
+    for (var g = 0; g <= top; g += step) {
+      svg.appendChild(sv('line', { x1: L, x2: W - R, y1: y(g), y2: y(g),
+        stroke: g === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }));
+      var tx = sv('text', { x: L - 6, y: y(g) + 4, 'text-anchor': 'end' });
+      tx.textContent = top >= 10000 ? (g / 1000) + 'K' : g.toLocaleString('sv-SE');
+      svg.appendChild(tx);
+    }
+    var band = (W - L - R) / rows.length; var bw = Math.min(24, (band - 14) / 2);
+    rows.forEach(function (r, i) {
+      var cx = L + band * i + band / 2;
+      [['in', 'var(--s1)', -bw - 1, 'In'], ['ut', 'var(--s2)', 1, 'Ut']].forEach(function (p) {
+        var v = r[p[0]] || 0; var h = Math.max(0, y(0) - y(v)); var rr = Math.min(4, h);
+        var x = cx + p[2];
+        var path = sv('path', { fill: p[1], d: 'M' + x + ',' + y(0) + ' v' + (-(h - rr)) +
+          ' q0,' + (-rr) + ' ' + rr + ',' + (-rr) + ' h' + (bw - 2 * rr) + ' q' + rr + ',0 ' + rr + ',' + rr +
+          ' v' + (h - rr) + ' z' });
+        hover(path, month(r.manad) + ' · ' + p[3] + ': ' + money(v));
+        svg.appendChild(path);
+      });
+      var lab = sv('text', { x: cx, y: H - 8, 'text-anchor': 'middle' });
+      lab.textContent = month(r.manad); svg.appendChild(lab);
+    });
+    c.appendChild(svg);
+    var det = el('details'); det.appendChild(el('summary', '', 'Visa siffrorna'));
+    var tb = el('table'); var hr = el('tr');
+    hr.appendChild(el('th', '', 'Månad')); hr.appendChild(el('th', 'num', 'In')); hr.appendChild(el('th', 'num', 'Ut'));
+    tb.appendChild(hr);
+    rows.forEach(function (r) {
+      var tr = el('tr'); tr.appendChild(el('td', '', month(r.manad) + ' ' + String(r.manad).slice(0, 4)));
+      tr.appendChild(el('td', 'num', money(r['in']))); tr.appendChild(el('td', 'num', money(r.ut)));
+      tb.appendChild(tr);
+    });
+    det.appendChild(tb); c.appendChild(det);
+    return c;
+  }
+
+  var two = el('div', 'two');
+  if (has(D.manader)) two.appendChild(months(D.manader.slice(-6)));
+  if (has(D.kategorier)) {
+    two.appendChild(bars('Vart pengarna går', D.kategorier.slice().sort(function (a, b) {
+      return b.belopp - a.belopp; }).slice(0, 8), 'namn'));
+  }
+  if (two.children.length) app.appendChild(two);
+
+  if (has(D.skulder)) {
+    app.appendChild(bars('Skulder', D.skulder, 'till', function (r) {
+      return (r.brattom ? '! Bråttom' : '') + (r.brattom && r.not ? ' · ' : '') + (r.not || '');
+    }));
+  }
+
+  // Konton
+  if (has(D.konton)) {
+    var c3 = card('Konton');
+    var tb3 = el('table'); var hr3 = el('tr');
+    hr3.appendChild(el('th', '', 'Konto'));
+    hr3.appendChild(el('th', 'num', 'Saldo'));
+    tb3.appendChild(hr3);
+    D.konton.forEach(function (k) {
+      var tr = el('tr');
+      var kn = el('td', '', k.namn);
+      kn.appendChild(el('br'));
+      kn.appendChild(el('span', 'small', [k.land, k.per ? 'läst ' + day(k.per) : ''].filter(Boolean).join(' · ')));
+      tr.appendChild(kn);
+      tr.appendChild(el('td', 'num', money(k.saldo, k.valuta)));
+      tb3.appendChild(tr);
+    });
+    c3.appendChild(tb3); app.appendChild(c3);
+  }
+
+  // Kartläggningen
+  if (D.kartlaggning && D.kartlaggning.av > 0) {
+    var c4 = card('Så långt har vi kommit');
+    c4.appendChild(el('div', '', D.kartlaggning.lasta + ' av ' + D.kartlaggning.av + ' ställen är genomgångna.'));
+    var m4 = el('div', 'meter'); var f4 = el('div');
+    f4.style.width = Math.max(0, Math.min(100, 100 * D.kartlaggning.lasta / D.kartlaggning.av)) + '%';
+    m4.appendChild(f4); c4.appendChild(m4); app.appendChild(c4);
+  }
+
+  app.appendChild(el('p', 'foot', 'Siffrorna kommer från registret och de utdrag som har lästs. ' +
+    'Det som inte har lästs än syns inte här.'));
+})();
+</script>
+</body>
+</html>
